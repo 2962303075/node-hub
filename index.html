@@ -1,82 +1,101 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="referrer" content="no-referrer">
-  <title>QQ农场助手节点入口</title>
-  <link rel="stylesheet" href="./style.css?v=20261124-1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#a9d9f2">
+<title>QQ农场助手 · 节点入口</title>
+<link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="./" aria-label="QQFarm Bot">
-      <span class="brand-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none">
-          <rect x="3" y="4" width="18" height="6" rx="2"></rect>
-          <rect x="3" y="14" width="18" height="6" rx="2"></rect>
-          <path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"></path>
-        </svg>
-      </span>
-      <span>QQ农场助手</span>
+<!-- 背景：飘云 + 太阳 -->
+<div class="sky" aria-hidden="true">
+  <div class="sun"></div>
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+</div>
+
+<header class="topbar">
+  <div class="bar-inner">
+    <a class="brand" href="./">
+      <span class="emoji-mark" aria-hidden="true">🌾</span>
+      <span class="brand-text"><b id="brandTitle">QQ农场助手</b><em id="brandSub">节点入口</em></span>
     </a>
-  </header>
+    <span class="live" id="liveBadge"><i></i><span>连接中</span></span>
+  </div>
+</header>
 
-  <main class="page">
-    <section class="hero">
-      <div class="hero-copy">
-        <div class="eyebrow"><span class="eyebrow-dot"></span> QQ 农场助手 · 节点入口</div>
-        <h1>一键进入你的农场</h1>
-        <p>输入用户名或卡密，系统会优先打开账号已添加的节点，没有记录时自动选择当前最佳节点。</p>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-left reveal">
+      <p class="eyebrow">自动选择最佳线路</p>
+      <h1 id="heroTitle">一键进入你的农场</h1>
+      <p class="lead" id="heroText">输入用户名或卡密，系统会优先打开你已添加账号的节点。</p>
+      <div class="chips" aria-hidden="true">
+        <span class="chip"><b>🌾</b>多线路调度</span>
+        <span class="chip"><b>🚜</b>离线托管</span>
+        <span class="chip"><b>🐔</b>农场牧场</span>
       </div>
-      <div class="hero-panel">
-        <form id="accessForm" class="access-form" autocomplete="off">
-          <label class="access-field" for="accessIdentifier">
-            <span id="identifierLabel">用户名或卡密</span>
-            <input id="accessIdentifier" name="identifier" type="text" inputmode="text" autocomplete="off" placeholder="请输入用户名或卡密" required>
-          </label>
-          <div class="captcha-row">
-            <label class="access-field captcha-answer" for="captchaAnswer">
-              <span id="captchaQuestion">图片数字</span>
-              <img id="captchaImage" class="captcha-image" alt="4位数字验证码" width="220" height="72">
-              <input id="captchaAnswer" name="captchaAnswer" type="text" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9０-９]{4}" placeholder="输入4位数字" required>
-            </label>
-            <button id="refreshCaptcha" class="captcha-refresh" type="button" title="刷新验证" aria-label="刷新验证">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M21 12a9 9 0 0 1-15.5 6.2L3 15"></path>
-                <path d="M3 21v-6h6"></path>
-                <path d="M3 12A9 9 0 0 1 18.5 5.8L21 9"></path>
-                <path d="M21 3v6h-6"></path>
-              </svg>
-            </button>
-          </div>
-          <button id="bestNodeAction" class="best-node-action" type="submit">
-            验证并打开最佳节点
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M7 17 17 7M9 7h8v8"></path>
-            </svg>
-          </button>
-          <div id="accessStatus" class="access-status" role="status" aria-live="polite"></div>
-          <p class="access-rule">已有账号节点优先 · 没有记录则自动匹配最佳节点</p>
-        </form>
-      </div>
-    </section>
+    </div>
 
-    <section class="nodes-section" aria-labelledby="nodesTitle">
-      <div class="nodes-heading">
-        <div>
-          <div class="eyebrow"><span class="eyebrow-dot"></span> 实时节点</div>
-          <h2 id="nodesTitle">当前可用节点</h2>
-        </div>
-        <span id="nodesUpdated" class="nodes-updated">正在获取状态…</span>
-      </div>
-      <div id="nodesStatus" class="nodes-status" role="status" aria-live="polite"></div>
-      <div id="nodesList" class="nodes-list" aria-live="polite"></div>
-    </section>
+    <form class="card reveal d1" id="accessForm" autocomplete="off" novalidate>
+      <label class="field" for="identifier">
+        <span class="field-label">用户名或卡密</span>
+        <input id="identifier" name="identifier" type="text" autocomplete="off" spellcheck="false"
+               placeholder="请输入用户名或卡密" required>
+      </label>
+      <button class="btn" id="submitBtn" type="submit">
+        验证并打开最佳节点
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 17 17 7M9 7h8v8"/>
+        </svg>
+      </button>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <p class="hint">已有账号节点优先 · 无记录时自动匹配最空闲节点</p>
+    </form>
+  </section>
+</main>
 
-    <p style="text-align:center;color:rgba(255,255,255,.35);font-size:11px;margin:18px 0 0">build-20261124-1</p>
-  </main>
+<!-- 农场装饰带：emoji 阵列 -->
+<div class="farm-strip" aria-hidden="true">
+  <div class="strip-inner">
+    <span class="e" style="--d:0s">🌱</span>
+    <span class="e" style="--d:.15s">🌾</span>
+    <span class="e" style="--d:.3s">🌻</span>
+    <span class="e" style="--d:.45s">🐔</span>
+    <span class="e big" style="--d:.6s">🏡</span>
+    <span class="e" style="--d:.75s">🐄</span>
+    <span class="e" style="--d:.9s">🌽</span>
+    <span class="e" style="--d:1.05s">🥕</span>
+    <span class="e" style="--d:1.2s">🚜</span>
+    <span class="e" style="--d:1.35s">🐑</span>
+  </div>
+  <div class="strip-ground"></div>
+</div>
 
-  <script src="./portal.config.js?v=20261124-1"></script>
-  <script src="./script.js?v=20261124-1"></script>
+<main class="wrap lower">
+  <section class="nodes-head reveal">
+    <h2>节点状态</h2>
+    <div class="meta">
+      <span id="updatedAt">—</span>
+      <button class="btn-ghost" id="refreshBtn" type="button">刷新</button>
+    </div>
+  </section>
+
+  <section class="nodes" id="nodes" aria-busy="true">
+    <div class="node skeleton"></div>
+    <div class="node skeleton"></div>
+  </section>
+
+  <footer class="foot">
+    <span>© <span id="year"></span> QQ农场助手</span>
+    <span class="dot">·</span>
+    <span>春种一粒粟，秋收万颗子</span>
+  </footer>
+</main>
+
+<script src="./portal.config.js"></script>
+<script src="./app.js"></script>
 </body>
 </html>
