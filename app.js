@@ -77,9 +77,10 @@
 
   function loadOf(node) {
     var max = Number(node.maxUsers) || 0
-    var online = Number(node.online) || 0
+    // 注意：online 是布尔状态，真实在线数在 usersCount
+    var cur = Number(node.usersCount) || 0
     if (!max) return 0
-    return Math.min(100, Math.round(online / max * 100))
+    return Math.min(100, Math.round(cur / max * 100))
   }
 
   function renderNodes() {
