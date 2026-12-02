@@ -9,7 +9,7 @@ window.QQFARM_PORTAL_CONFIG = {
       url: 'http://36.133.116.183:3027',
       online: true,
       usersCount: 319,
-      maxUsers: 150,
+      maxUsers: 300,
       canAddAccount: true,
       bestEnabled: true,
     },
