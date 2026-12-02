@@ -4,9 +4,28 @@
 (function () {
   'use strict'
 
-  var CFG = window.QQFARM_PORTAL || {}
-  var NODES = Array.isArray(CFG.nodes) ? CFG.nodes.slice() : []
+  // 兼容两种配置：新格式 QQFARM_PORTAL / 旧格式 QQFARM_PORTAL_CONFIG（定时任务会写回旧格式）
+  var CFG = window.QQFARM_PORTAL || window.QQFARM_PORTAL_CONFIG || {}
   var REFRESH_MS = Number(CFG.refreshIntervalMs) > 0 ? Number(CFG.refreshIntervalMs) : 30000
+
+  function normalizeNode(n, i) {
+    if (!n || typeof n !== 'object') return null
+    var url = String(n.url || '').trim()
+    if (!url) return null
+    return {
+      id: String(n.id || ('n' + (i + 1))),
+      name: n.name || ('线路' + (i + 1)),
+      url: url,
+      maxUsers: Number(n.maxUsers) || 0,
+      // 旧配置用 online:true/false + usersCount；新配置用 online 数字
+      online: n.online === true || Number(n.online) > 0 || n.ok === true,
+      usersCount: Number(n.usersCount != null ? n.usersCount : (Number(n.online) || 0)),
+      accounts: Number(n.accounts) || 0,
+    }
+  }
+
+  var NODES = (Array.isArray(CFG.nodes) ? CFG.nodes : [])
+    .map(normalizeNode).filter(Boolean)
 
   var el = {
     title: document.getElementById('brandTitle'),
@@ -79,7 +98,7 @@
       var barCls = pct >= 90 ? 'full' : pct >= 70 ? 'warn' : ''
       var isBest = best && best.id === n.id
       var accounts = Number(n.accounts || 0)
-      var onlineNum = typeof n.online === 'number' ? n.online : (Number(n.online) || 0)
+      var onlineNum = Number(n.usersCount) || 0
       var max = Number(n.maxUsers) || 0
       return '' +
         '<article class="node' + (online ? '' : ' offline') + '">' +
@@ -167,9 +186,14 @@
       if (!row || typeof row !== 'object') return
       var target = NODES.filter(function (n) { return n.id === key })[0]
       if (!target) return
-      target.ok = row.ok === true
-      target.online = Number(row.online) || 0
-      target.accounts = Number(row.accounts) || 0
+      var cur = Number(row.online)
+      if (row.ok === true && !isNaN(cur)) {
+        target.online = true
+        target.usersCount = cur
+      } else if (row.ok === false) {
+        target.online = false
+      }
+      if (row.accounts != null && !isNaN(Number(row.accounts))) target.accounts = Number(row.accounts)
       if (row.maxUsers) target.maxUsers = Number(row.maxUsers)
     })
   }
