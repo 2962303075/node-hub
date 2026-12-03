@@ -8,7 +8,7 @@ window.QQFARM_PORTAL_CONFIG = {
       name: '线路一 · 主力',
       url: 'http://36.133.116.183:3027',
       online: true,
-      usersCount: 265,
+      usersCount: 266,
       maxUsers: 300,
       canAddAccount: true,
       bestEnabled: true,
@@ -16,7 +16,7 @@ window.QQFARM_PORTAL_CONFIG = {
     {
       name: '线路二 · 备用',
       url: 'http://36.137.25.32:3007',
-      online: false,
+      online: true,
       usersCount: 0,
       maxUsers: 300,
       canAddAccount: true,
