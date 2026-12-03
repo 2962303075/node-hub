@@ -1,16 +1,16 @@
 {
-  "updatedAt": "2026-12-03T11:55:42.818Z",
+  "updatedAt": "2026-12-03T12:00:33.094Z",
   "n1": {
     "ok": true,
-    "online": 0,
-    "accounts": 72,
+    "online": 10,
+    "accounts": 74,
     "users": 478,
     "nodeName": "节点一"
   },
   "n2": {
     "ok": true,
-    "online": 19,
-    "accounts": 23,
+    "online": 18,
+    "accounts": 24,
     "users": 295,
     "nodeName": "节点二"
   }
