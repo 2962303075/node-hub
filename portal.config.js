@@ -5,6 +5,7 @@ window.QQFARM_PORTAL_CONFIG = {
   nodesApiUrl: false,
   nodes: [
     {
+      id: 'n1',
       name: '线路一 · 主力',
       url: 'http://36.212.212.170:3017',
       online: true,
@@ -14,6 +15,7 @@ window.QQFARM_PORTAL_CONFIG = {
       bestEnabled: true,
     },
     {
+      id: 'n2',
       name: '线路二 · 备用',
       url: 'http://36.137.25.32:3017',
       online: true,
