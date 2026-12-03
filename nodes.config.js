@@ -2,7 +2,7 @@
 window.QQFARM_PORTAL_CONFIG = {
   refreshIntervalMs: 30000,
   visibilityCacheVersion: 15,
-  statsUrl: './stats.json',
+  statsUrl: './node-stats.json',
   nodesApiUrl: false,
   nodes: [
     {
