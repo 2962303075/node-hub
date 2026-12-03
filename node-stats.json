@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-03T16:35:33.650Z",
+  "updatedAt": "2026-12-03T16:40:33.651Z",
   "n1": {
     "ok": true,
     "online": 146,
@@ -9,7 +9,7 @@
   },
   "n2": {
     "ok": true,
-    "online": 46,
+    "online": 45,
     "accounts": 55,
     "users": 299,
     "nodeName": "节点二"
