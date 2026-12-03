@@ -95,7 +95,25 @@
   </footer>
 </main>
 
-<script src="./portal.config.js"></script>
-<script src="./app.js"></script>
+<script>
+/* 优先加载 nodes.config.js（带时间戳，避免缓存），失败则退回 portal.config.js */
+(function () {
+  var list = ['./nodes.config.js?v=' + Date.now(), './portal.config.js?v=' + Date.now()]
+  function next(i) {
+    if (i >= list.length) return
+    var s = document.createElement('script')
+    s.src = list[i]
+    s.onload = function () {
+      var app = document.createElement('script')
+      app.src = './app.js?v=' + Date.now()
+      document.body.appendChild(app)
+    }
+    s.onerror = function () { next(i + 1) }
+    document.head.appendChild(s)
+  }
+  next(0)
+})();
+</script>
+
 </body>
 </html>
