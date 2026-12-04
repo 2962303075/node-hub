@@ -199,6 +199,49 @@
     })
   }
 
+  /* ---------- 用户 → 节点索引（用户名 SHA-256 前 32 位，不公开明文） ---------- */
+
+  var USER_INDEX = null
+  var USER_INDEX_AT = 0
+  var INDEX_URL = './user-nodes.json'
+
+  function sha256Hex(str) {
+    try {
+      var buf = new TextEncoder().encode(str)
+      return crypto.subtle.digest('SHA-256', buf).then(function (h) {
+        return Array.prototype.map.call(new Uint8Array(h), function (b) {
+          return ('0' + b.toString(16)).slice(-2)
+        }).join('').slice(0, 32)
+      })
+    } catch (e) { return Promise.resolve('') }
+  }
+
+  function loadUserIndex() {
+    if (USER_INDEX && Date.now() - USER_INDEX_AT < 300000) return Promise.resolve(USER_INDEX)
+    return withTimeout(fetch(INDEX_URL + '?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }), 8000)
+      .then(function (res) { return res.ok ? res.json() : null })
+      .then(function (j) {
+        USER_INDEX = (j && j.users) || USER_INDEX || {}
+        USER_INDEX_AT = Date.now()
+        return USER_INDEX
+      })
+      .catch(function () { USER_INDEX = USER_INDEX || {}; return USER_INDEX })
+  }
+
+  function lookupNode(identifier) {
+    return loadUserIndex().then(function (idx) {
+      var tries = [identifier, identifier.toLowerCase()]
+      function step(i) {
+        if (i >= tries.length) return null
+        return sha256Hex(tries[i]).then(function (k) {
+          if (k && idx[k]) return idx[k]
+          return step(i + 1)
+        })
+      }
+      return step(0)
+    })
+  }
+
   /* ---------- 表单提交 ---------- */
 
   function go(url) {
@@ -217,29 +260,43 @@
       return
     }
 
-    var node = pickBest()
-    if (!node) {
-      setStatus('当前没有可用节点，请稍后重试', 'err')
-      return
-    }
-
     el.submit.disabled = true
-    setStatus('正在匹配最佳节点…')
+    setStatus('正在查询你的账号所在节点…')
 
-    // 卡片密钥形如 ABCD-1234 → 视为卡密；纯数字或含 @ → 视为账号标识
     var isCard = /^[A-Za-z0-9]{4,}-[A-Za-z0-9]{4,}$/.test(value)
-    var target = normalizeUrl(node.url)
 
-    setTimeout(function () {
-      setStatus('已匹配「' + (node.name || '节点') + '」，正在跳转…', 'ok')
-      if (!go(target)) {
-        setStatus('节点地址无效，请联系管理员', 'err')
+    var lookup = isCard ? Promise.resolve(null) : lookupNode(value)
+
+    lookup.then(function (hit) {
+      var node = null
+      if (hit && hit.n) {
+        node = NODES.filter(function (n) { return n.id === hit.n })[0]
+      }
+      var matched = !!node
+      if (!node) node = pickBest()
+      if (!node) {
+        setStatus('当前没有可用节点，请稍后重试', 'err')
         el.submit.disabled = false
         return
       }
-      // 跳转失败兜底：允许重试
-      setTimeout(function () { el.submit.disabled = false }, 4000)
-    }, 260)
+      var target = normalizeUrl(node.url)
+      var msg = matched
+        ? ('你在「' + (node.name || '节点') + '」有 ' + (hit.c || 0) + ' 个账号' +
+           (hit.r ? '（' + hit.r + ' 个在线）' : '') + '，正在进入…')
+        : ('未找到账号记录，已为你匹配「' + (node.name || '节点') + '」，正在跳转…')
+      setStatus(msg, 'ok')
+      setTimeout(function () {
+        if (!go(target)) {
+          setStatus('节点地址无效，请联系管理员', 'err')
+          el.submit.disabled = false
+          return
+        }
+        setTimeout(function () { el.submit.disabled = false }, 4000)
+      }, 420)
+    }).catch(function () {
+      setStatus('查询失败，请联系管理员', 'err')
+      el.submit.disabled = false
+    })
   })
 
   el.refresh.addEventListener('click', function () {
