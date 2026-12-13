@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-13T05:25:02.000Z",
+  "updatedAt": "2026-12-13T05:30:01.000Z",
   "n1": {
-    "ok": true,
+    "ok": false,
     "online": 0,
     "accounts": 0,
     "nodeName": "节点一",
