@@ -1,9 +1,9 @@
 {
-  "updatedAt": "2026-12-13T05:30:01.000Z",
+  "updatedAt": "2026-12-13T05:35:01.000Z",
   "n1": {
-    "ok": false,
-    "online": 0,
-    "accounts": 0,
+    "ok": true,
+    "online": 1,
+    "accounts": 2,
     "nodeName": "节点一",
     "maxUsers": 300
   }
